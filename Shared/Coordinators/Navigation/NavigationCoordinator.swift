@@ -44,4 +44,24 @@ final class NavigationCoordinator: ObservableObject {
         }
         #endif
     }
+
+    @discardableResult
+    func goBack() -> Bool {
+        if presentedFullScreen != nil {
+            presentedFullScreen = nil
+            return true
+        }
+
+        if presentedSheet != nil {
+            presentedSheet = nil
+            return true
+        }
+
+        if path.isNotEmpty {
+            path.removeLast()
+            return true
+        }
+
+        return false
+    }
 }

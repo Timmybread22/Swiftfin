@@ -73,9 +73,10 @@ extension SelectUserView {
             } label: {
                 Label(L10n.advanced, systemImage: "gearshape.fill")
                     .font(.body.weight(.semibold))
-                    .foregroundStyle(Color.primary)
-                    .labelStyle(.iconOnly)
-                    .frame(width: 50, height: 50)
+                    .foregroundStyle(.white)
+                    .labelStyle(.titleAndIcon)
+                    .frame(height: 56)
+                    .padding(.horizontal, 20)
             }
 
             // TODO: Do we want to support a grid view and list view like iOS?
@@ -152,6 +153,16 @@ extension SelectUserView {
 
                     advancedMenu
                 }
+            }
+            .padding(.horizontal, 22)
+            .padding(.vertical, 16)
+            .background {
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .fill(Color.black.opacity(0.42))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 18, style: .continuous)
+                            .stroke(Color.white.opacity(0.16), lineWidth: 1)
+                    }
             }
         }
 

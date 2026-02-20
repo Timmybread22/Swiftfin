@@ -17,6 +17,11 @@ struct MediaView: View {
     @Router
     private var router
 
+    #if os(tvOS)
+    @EnvironmentObject
+    private var tabCoordinator: TabCoordinator
+    #endif
+
     @StateObject
     private var viewModel = MediaViewModel()
 
@@ -39,6 +44,17 @@ struct MediaView: View {
             MediaItem(viewModel: viewModel, type: mediaType) { namespace in
                 switch mediaType {
                 case let .collectionFolder(item):
+                    #if os(tvOS)
+                    if item.collectionType == .movies {
+                        tabCoordinator.selectedTabID = "library-movies"
+                        return
+                    }
+                    if item.collectionType == .tvshows {
+                        tabCoordinator.selectedTabID = "library-tv-shows"
+                        return
+                    }
+                    #endif
+
                     let viewModel = ItemLibraryViewModel(
                         parent: item,
                         filters: .default

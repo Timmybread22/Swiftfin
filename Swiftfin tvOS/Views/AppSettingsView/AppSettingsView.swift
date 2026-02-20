@@ -19,6 +19,11 @@ struct AppSettingsView: View {
     @Default(.appAppearance)
     private var appearance
 
+    @Default(.jellyseerrBaseURL)
+    private var jellyseerrBaseURL
+    @Default(.jellyseerrAPIKey)
+    private var jellyseerrAPIKey
+
     @Router
     private var router
 
@@ -85,6 +90,28 @@ struct AppSettingsView: View {
                 }
 
                 SignOutIntervalSection()
+
+                Section {
+                    TextField(
+                        "Server URL",
+                        text: $jellyseerrBaseURL,
+                        prompt: Text("https://seerr.example.com")
+                    )
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+
+                    TextField(
+                        "API Key",
+                        text: $jellyseerrAPIKey,
+                        prompt: Text("Paste API key")
+                    )
+                    .textInputAutocapitalization(.never)
+                    .autocorrectionDisabled()
+                } header: {
+                    Text("Jellyseerr")
+                } footer: {
+                    Text("Used for in-app media requests from item pages.")
+                }
 
                 ChevronButton(L10n.logs) {
                     router.route(to: .log)

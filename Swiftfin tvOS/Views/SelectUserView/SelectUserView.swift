@@ -177,14 +177,19 @@ struct SelectUserView: View {
 
     @ViewBuilder
     private var contentView: some View {
-        VStack {
+        VStack(spacing: 0) {
             ZStack {
                 Color.clear
 
                 VStack(spacing: 0) {
 
                     Color.clear
-                        .frame(height: 100)
+                        .frame(height: 70)
+
+                    Text("Who's Watching?")
+                        .font(.system(size: 66, weight: .bold))
+                        .foregroundStyle(.white)
+                        .padding(.bottom, 54)
 
                     Group {
                         if userItems.isEmpty {
@@ -217,6 +222,7 @@ struct SelectUserView: View {
                 }
             }
             .focusSection()
+            .padding(.bottom, 34)
         }
         .animation(.linear(duration: 0.1), value: scrollViewOffset)
         .environment(\.isOverComplexContent, true)

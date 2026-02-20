@@ -23,6 +23,8 @@ struct CinematicItemSelector<Item: Poster>: View {
 
     @StateObject
     private var viewModel: CinematicBackgroundView.Proxy = .init()
+    @State
+    private var selectedItem: Item?
 
     private var topContent: (Item) -> any View
     private var itemContent: (Item) -> any View
@@ -31,13 +33,21 @@ struct CinematicItemSelector<Item: Poster>: View {
 
     let items: [Item]
 
+    private var currentItem: Item? {
+        if let focusedPoster, let focusedItem = focusedPoster._poster as? Item {
+            return focusedItem
+        }
+
+        return selectedItem ?? items.first
+    }
+
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
 
-            if let focusedPoster, let focusedItem = focusedPoster._poster as? Item {
-                topContent(focusedItem)
+            if let currentItem {
+                topContent(currentItem)
                     .eraseToAnyView()
-                    .id(focusedItem.hashValue)
+                    .id(currentItem.hashValue)
                     .transition(.opacity)
             }
 
@@ -71,9 +81,23 @@ struct CinematicItemSelector<Item: Poster>: View {
                 (location: 1, opacity: 0)
             }
         }
+        .onAppear {
+            if let firstItem = items.first {
+                selectedItem = firstItem
+                viewModel.select(item: firstItem)
+            }
+        }
+        .onChange(of: items.count) { _, _ in
+            guard let firstItem = items.first else { return }
+            selectedItem = firstItem
+            viewModel.select(item: firstItem)
+        }
         .onChange(of: focusedPoster) {
             guard let focusedPoster, isSectionFocused else { return }
-            viewModel.select(item: focusedPoster)
+            guard let focusedItem = focusedPoster._poster as? Item else { return }
+
+            selectedItem = focusedItem
+            viewModel.select(item: focusedItem)
         }
         .focusSection()
         .focused($isSectionFocused)

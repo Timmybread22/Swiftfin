@@ -35,21 +35,64 @@ extension HomeView {
             }
         }
 
+        @ViewBuilder
+        private func metadata(for item: BaseItemDto) -> some View {
+            DotHStack {
+                if let firstGenre = item.genres?.first {
+                    Text(firstGenre)
+                }
+
+                if let year = item.premiereDateYear {
+                    Text(year)
+                }
+
+                if let runtime = item.runTimeLabel {
+                    Text(runtime)
+                }
+            }
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(Color.white.opacity(0.82))
+            .lineLimit(1)
+        }
+
         var body: some View {
             CinematicItemSelector(items: viewModel.elements.elements)
                 .topContent { item in
-                    ImageView(itemSelectorImageSource(for: item))
-                        .placeholder { _ in
-                            EmptyView()
+                    VStack(alignment: .leading, spacing: 20) {
+                        Text(L10n.recentlyAdded.localizedCapitalized)
+                            .font(.system(size: 20, weight: .bold, design: .rounded))
+                            .tracking(0.7)
+                            .foregroundStyle(Color.white.opacity(0.72))
+
+                        ImageView(itemSelectorImageSource(for: item))
+                            .placeholder { _ in
+                                Text(item.displayTitle)
+                                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                                    .lineLimit(2)
+                                    .foregroundStyle(.white)
+                            }
+                            .failure {
+                                Text(item.displayTitle)
+                                    .font(.system(size: 52, weight: .heavy, design: .rounded))
+                                    .lineLimit(2)
+                                    .foregroundStyle(.white)
+                            }
+                            .aspectRatio(contentMode: .fit)
+                            .frame(height: 104, alignment: .bottomLeading)
+
+                        metadata(for: item)
+
+                        if let overview = item.overview, overview.isNotEmpty {
+                            Text(overview)
+                                .font(.system(size: 20, weight: .medium, design: .rounded))
+                                .foregroundStyle(Color.white.opacity(0.90))
+                                .lineLimit(3)
+                                .frame(maxWidth: 880, alignment: .leading)
                         }
-                        .failure {
-                            Text(item.displayTitle)
-                                .font(.largeTitle)
-                                .fontWeight(.semibold)
-                        }
-                        .edgePadding(.leading)
-                        .aspectRatio(contentMode: .fit)
-                        .frame(height: 200, alignment: .bottomLeading)
+                    }
+                    .edgePadding(.leading)
+                    .frame(maxWidth: 960, alignment: .leading)
+                    .padding(.top, 8)
                 }
                 .onSelect { item in
                     router.route(to: .item(item: item))

@@ -51,12 +51,13 @@ extension TabItem {
     }
 
     static func library(
+        id: String,
         title: String,
         systemName: String,
         filters: ItemFilterCollection
     ) -> TabItem {
         TabItem(
-            id: "library-\(UUID().uuidString)",
+            id: id,
             title: title,
             systemImage: systemName
         ) {

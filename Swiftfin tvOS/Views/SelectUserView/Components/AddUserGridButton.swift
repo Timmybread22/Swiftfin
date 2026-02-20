@@ -15,6 +15,8 @@ extension SelectUserView {
 
         @Environment(\.isEnabled)
         private var isEnabled
+        @FocusState
+        private var isFocused: Bool
 
         let selectedServer: ServerState?
         let servers: OrderedSet<ServerState>
@@ -22,27 +24,40 @@ extension SelectUserView {
 
         @ViewBuilder
         private var label: some View {
-            ZStack {
-                Color.secondarySystemFill
+            VStack(spacing: 18) {
+                ZStack {
+                    Circle()
+                        .fill(Color.white.opacity(0.10))
 
-                RelativeSystemImageView(systemName: "plus")
-                    .foregroundStyle(.secondary)
+                    RelativeSystemImageView(systemName: "plus")
+                        .foregroundStyle(.white.opacity(0.8))
+                }
+                .frame(width: 150, height: 150)
+                .shadow(color: .black.opacity(0.35), radius: 14, x: 0, y: 8)
+
+                Text(L10n.addUser)
+                    .font(.system(size: 48, weight: .semibold))
+                    .foregroundStyle(isEnabled ? .white : .secondary)
+
+                if selectedServer == nil {
+                    Text(" ")
+                        .font(.title3)
+                        .hidden()
+                }
             }
-            .clipShape(.circle)
-            .aspectRatio(1, contentMode: .fill)
+            .frame(width: 300, height: 370)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Color.white.opacity(isFocused ? 0.10 : 0.06))
+                    .overlay {
+                        RoundedRectangle(cornerRadius: 22, style: .continuous)
+                            .stroke(Color.white.opacity(isFocused ? 0.30 : 0.10), lineWidth: isFocused ? 3 : 1)
+                    }
+            }
+            .scaleEffect(isFocused ? 1.03 : 1.0)
+            .animation(.easeOut(duration: 0.14), value: isFocused)
+            .focused($isFocused)
             .hoverEffect(.highlight)
-
-            Text(L10n.addUser)
-                .font(.title3)
-                .fontWeight(.semibold)
-                .foregroundStyle(isEnabled ? .primary : .secondary)
-
-            if selectedServer == nil {
-                // For layout, not to be localized
-                Text("Hidden")
-                    .font(.footnote)
-                    .hidden()
-            }
         }
 
         var body: some View {
@@ -63,8 +78,7 @@ extension SelectUserView {
             } label: {
                 label
             }
-            .buttonStyle(.borderless)
-            .buttonBorderShape(.circle)
+            .buttonStyle(.plain)
         }
     }
 }

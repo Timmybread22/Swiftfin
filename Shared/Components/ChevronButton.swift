@@ -58,7 +58,6 @@ extension ChevronButton {
         }
     }
 
-    @available(*, deprecated, message: "Use Engine.StateAdapter with an inline alert instead")
     private init(
         labeledContent: LabeledContent<_Label, _Content>,
         alertTitle: String,
@@ -157,7 +156,6 @@ extension ChevronButton {
         )
     }
 
-    @available(*, deprecated, message: "Use `init(external:action:label:)` instead")
     init<Icon: View>(
         _ title: String,
         external: Bool = false,
@@ -210,7 +208,6 @@ extension ChevronButton where _Label == Label<Text, EmptyView>, _Content == Text
         )
     }
 
-    @available(*, deprecated, message: "Use Engine.StateAdapter with an inline alert instead")
     init(
         _ title: String,
         subtitle: String? = nil,
@@ -233,7 +230,6 @@ extension ChevronButton where _Label == Label<Text, EmptyView>, _Content == Text
         )
     }
 
-    @available(*, deprecated, message: "Use Engine.StateAdapter with an inline alert instead")
     init(
         _ title: String,
         subtitle: Text? = nil,

@@ -59,13 +59,11 @@ final class ConnectToServerViewModel: ViewModel {
         super.init()
 
         // TODO: refactor, causing retain cycle
-        Task { [weak self] in
+        Task { @MainActor [weak self] in
             guard let self else { return }
 
-            for await response in discovery.discoveredServers.values {
-                await MainActor.run {
-                    let _ = self.localServers.append(response.asServerState)
-                }
+            for await response in self.discovery.discoveredServers.values {
+                let _ = self.localServers.append(response.asServerState)
             }
         }
         .store(in: &cancellables)

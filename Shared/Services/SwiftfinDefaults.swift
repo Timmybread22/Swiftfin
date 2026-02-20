@@ -254,6 +254,13 @@ extension Defaults.Keys {
     // tvos specific
     static let downActionShowsMenu: Key<Bool> = UserKey("downActionShowsMenu", default: true)
     static let confirmClose: Key<Bool> = UserKey("confirmClose", default: false)
+
+    // Integrations
+    static let jellyseerrBaseURL: Key<String> = UserKey("jellyseerrBaseURL", default: "http://192.168.1.106:5055")
+    static let jellyseerrAPIKey: Key<String> = UserKey(
+        "jellyseerrAPIKey",
+        default: "MTc3MDg3MTY4NDEyNGE0NjI5MDc2LWM3NGItNGNjZC1hNzc0LTk0ZjA5Njc5MDFiOQ=="
+    )
 }
 
 // MARK: Debug

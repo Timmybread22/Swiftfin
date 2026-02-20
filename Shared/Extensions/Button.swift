@@ -8,7 +8,6 @@
 
 import SwiftUI
 
-@available(*, deprecated, message: "Use Button directly with an empty action")
 func Button(
     role: ButtonRole? = nil,
     @ViewBuilder label: @escaping () -> some View
@@ -17,7 +16,6 @@ func Button(
         .foregroundStyle(.primary, .secondary)
 }
 
-@available(*, deprecated, message: "Use Button directly with an empty action")
 func Button(
     _ title: String,
     role: ButtonRole? = nil

@@ -277,18 +277,29 @@ struct PagingLibraryView<Element: Poster & Identifiable>: View {
 
     @ViewBuilder
     private var contentView: some View {
+        VStack(spacing: 16) {
+            if let title = viewModel.parent?.displayTitle, !title.isEmpty {
+                Text(title)
+                    .font(.largeTitle)
+                    .fontWeight(.bold)
+                    .foregroundStyle(.white)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .padding(.horizontal, 50)
+                    .padding(.top, 24)
+            }
 
-        innerContent
-            // These exist here to alleviate type-checker issues
-                .onChange(of: posterType) {
-                    setCustomLayout()
-                }
-                .onChange(of: displayType) {
-                    setCustomLayout()
-                }
-                .onChange(of: listColumnCount) {
-                    setCustomLayout()
-                }
+            innerContent
+        }
+        // These exist here to alleviate type-checker issues
+        .onChange(of: posterType) {
+            setCustomLayout()
+        }
+        .onChange(of: displayType) {
+            setCustomLayout()
+        }
+        .onChange(of: listColumnCount) {
+            setCustomLayout()
+        }
 
         // Logic for LetterPicker. Enable when ready
 
@@ -339,7 +350,6 @@ struct PagingLibraryView<Element: Poster & Identifiable>: View {
         }
         .animation(.linear(duration: 0.1), value: viewModel.state)
         .ignoresSafeArea()
-        .navigationTitle(viewModel.parent?.displayTitle ?? "")
         .refreshable {
             viewModel.send(.refresh)
         }

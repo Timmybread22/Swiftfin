@@ -21,6 +21,8 @@ extension SelectUserView {
         private var isEditing
         @Environment(\.isSelected)
         private var isSelected
+        @FocusState
+        private var isFocused: Bool
 
         private let user: UserState
         private let server: ServerState
@@ -56,39 +58,59 @@ extension SelectUserView {
 
         var body: some View {
             Button(action: action) {
-                UserProfileImage(
-                    userID: user.id,
-                    source: user.profileImageSource(
-                        client: server.client
-                    ),
-                    pipeline: .Swiftfin.local
-                )
-                .overlay(alignment: .bottom) {
-                    if isEditing && isSelected {
-                        Image(systemName: "checkmark.circle.fill")
-                            .resizable()
-                            .aspectRatio(contentMode: .fit)
-                            .frame(width: 75, height: 75)
-                            .symbolRenderingMode(.palette)
-                            .foregroundStyle(accentColor.overlayColor, accentColor)
+                VStack(spacing: 18) {
+                    UserProfileImage(
+                        userID: user.id,
+                        source: user.profileImageSource(
+                            client: server.client
+                        ),
+                        pipeline: .Swiftfin.local
+                    )
+                    .frame(width: 150, height: 150)
+                    .clipShape(Circle())
+                    .overlay(alignment: .bottomTrailing) {
+                        if isEditing && isSelected {
+                            Image(systemName: "checkmark.circle.fill")
+                                .resizable()
+                                .aspectRatio(contentMode: .fit)
+                                .frame(width: 52, height: 52)
+                                .symbolRenderingMode(.palette)
+                                .foregroundStyle(accentColor.overlayColor, accentColor)
+                                .offset(x: 6, y: 6)
+                        }
+                    }
+                    .shadow(color: .black.opacity(0.35), radius: 14, x: 0, y: 8)
+
+                    VStack(spacing: 6) {
+                        Text(user.username)
+                            .font(.system(size: 48, weight: .semibold))
+                            .foregroundStyle(labelForegroundStyle)
+                            .lineLimit(1)
+
+                        if showServer {
+                            Text(server.name)
+                                .font(.title3)
+                                .foregroundStyle(.secondary)
+                                .lineLimit(1)
+                        }
                     }
                 }
-                .hoverEffect(.highlight)
-
-                Text(user.username)
-                    .font(.title3)
-                    .fontWeight(.semibold)
-                    .foregroundStyle(labelForegroundStyle)
-                    .lineLimit(1)
-
-                if showServer {
-                    Text(server.name)
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                .frame(width: 300, height: 370)
+                .background {
+                    RoundedRectangle(cornerRadius: 22, style: .continuous)
+                        .fill(Color.white.opacity(isFocused ? 0.12 : 0.08))
+                        .overlay {
+                            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                                .stroke(Color.white.opacity(isFocused ? 0.32 : 0.12), lineWidth: isFocused ? 3 : 1)
+                        }
                 }
+                .scaleEffect(isFocused ? 1.03 : 1.0)
+                .animation(.easeOut(duration: 0.14), value: isFocused)
+                .hoverEffect(.highlight)
+                .focused($isFocused)
+                .contentShape(RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
-            .buttonStyle(.borderless)
-            .buttonBorderShape(.circle)
+            .buttonStyle(.plain)
             .contextMenu {
                 if !isEditing {
                     Button(

@@ -24,21 +24,22 @@ final class RootCoordinator: ObservableObject {
             do {
                 try await SwiftfinStore.setupDataStack()
 
+                #if os(tvOS)
+                // Always show profile picker on tvOS before entering the app.
+                await MainActor.run {
+                    root(.selectUser)
+                }
+                #else
                 if Container.shared.currentUserSession() != nil, !Defaults[.signOutOnClose] {
-                    #if os(tvOS)
-                    await MainActor.run {
-                        root(.mainTab)
-                    }
-                    #else
                     await MainActor.run {
                         root(.serverCheck)
                     }
-                    #endif
                 } else {
                     await MainActor.run {
                         root(.selectUser)
                     }
                 }
+                #endif
 
             } catch {
                 await MainActor.run {

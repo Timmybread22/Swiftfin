@@ -90,13 +90,12 @@ extension VideoPlayer.PlaybackControls {
             )
             .onEditingChanged { isEditing in
                 isScrubbing = isEditing
-                print(isEditing)
             }
-            .frame(height: 50)
+            .frame(height: 16)
         }
 
         var body: some View {
-            VStack(spacing: 10) {
+            VStack(spacing: 12) {
                 if manager.item.isLiveStream {
                     liveIndicator
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -108,7 +107,7 @@ extension VideoPlayer.PlaybackControls {
                 }
             }
             .focused($isFocused)
-            .scaleEffect(isFocused ? 1.0 : 0.95)
+            .scaleEffect(isFocused ? 1.0 : 0.98)
             .animation(.easeInOut(duration: 0.3), value: isFocused)
             .foregroundStyle(isFocused ? Color.white : Color.white.opacity(0.8))
         }

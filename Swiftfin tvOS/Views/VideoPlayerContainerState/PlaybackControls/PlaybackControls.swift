@@ -15,10 +15,10 @@ extension VideoPlayer {
 
     struct PlaybackControls: View {
 
-        // since this view ignores safe area, it must
-        // get safe area insets from parent views
-        @Environment(\.safeAreaInsets)
-        private var safeAreaInsets
+        @Default(.VideoPlayer.jumpBackwardInterval)
+        private var jumpBackwardInterval
+        @Default(.VideoPlayer.jumpForwardInterval)
+        private var jumpForwardInterval
 
         @EnvironmentObject
         private var containerState: VideoPlayerContainerState
@@ -33,11 +33,6 @@ extension VideoPlayer {
         @Router
         private var router
 
-        @State
-        private var contentSize: CGSize = .zero
-        @State
-        private var effectiveSafeArea: EdgeInsets = .zero
-
         private var isPresentingOverlay: Bool {
             containerState.isPresentingOverlay
         }
@@ -51,42 +46,79 @@ extension VideoPlayer {
         }
 
         @ViewBuilder
-        private var bottomContent: some View {
+        private var topContent: some View {
             if !isPresentingSupplement {
-
                 NavigationBar()
                     .focusSection()
-
-                PlaybackProgress()
-                    .focusGuide(focusGuide, tag: "playbackProgress")
-//                    .isVisible(isScrubbing || isPresentingOverlay)
             }
         }
 
-        var body: some View {
-            VStack {
-                Spacer()
+        @ViewBuilder
+        private var bottomContent: some View {
+            if !isPresentingSupplement {
+                PlaybackProgress()
+                    .focusGuide(focusGuide, tag: "playbackProgress")
+            }
+        }
 
-                bottomContent
-                    .edgePadding()
-                    .background(alignment: .bottom) {
-                        Color.black
-                            .maskLinearGradient {
-                                (location: 0, opacity: 0)
-                                (location: 1, opacity: 0.5)
-                            }
-                            .isVisible(isScrubbing || isPresentingOverlay)
-                            .animation(.linear(duration: 0.25), value: isPresentingOverlay)
-                    }
+        @ViewBuilder
+        private var topBackground: some View {
+            Color.black
+                .maskLinearGradient {
+                    (location: 0, opacity: 0.55)
+                    (location: 1, opacity: 0)
+                }
+                .isVisible(isScrubbing || isPresentingOverlay)
+                .animation(.linear(duration: 0.25), value: isPresentingOverlay)
+        }
+
+        @ViewBuilder
+        private var bottomBackground: some View {
+            Color.black
+                .maskLinearGradient {
+                    (location: 0, opacity: 0)
+                    (location: 1, opacity: 0.60)
+                }
+                .isVisible(isScrubbing || isPresentingOverlay)
+                .animation(.linear(duration: 0.25), value: isPresentingOverlay)
+        }
+
+        var body: some View {
+            ZStack {
+                VStack {
+                    topContent
+                        .edgePadding(.top)
+                        .edgePadding(.horizontal)
+                        .background(alignment: .top) {
+                            topBackground
+                        }
+
+                    Spacer(minLength: 0)
+                }
+
+                VStack {
+                    Spacer(minLength: 0)
+
+                    bottomContent
+                        .padding(.horizontal, 36)
+                        .padding(.bottom, 24)
+                        .background(alignment: .bottom) {
+                            bottomBackground
+                        }
+                }
             }
             .animation(.linear(duration: 0.1), value: isScrubbing)
             .animation(.bouncy(duration: 0.4), value: isPresentingSupplement)
             .animation(.bouncy(duration: 0.25), value: isPresentingOverlay)
             .onReceive(onPressEvent) { press in
                 switch press {
-                case (.playPause, _):
+                case (.playPause, .began):
                     manager.togglePlayPause()
-                case (.menu, _):
+                case (.leftArrow, .began):
+                    manager.proxy?.jumpBackward(jumpBackwardInterval.rawValue)
+                case (.rightArrow, .began):
+                    manager.proxy?.jumpForward(jumpForwardInterval.rawValue)
+                case (.menu, .began):
                     if isPresentingSupplement {
                         containerState.selectedSupplement = nil
                     } else {

@@ -16,21 +16,30 @@ extension VideoPlayer.PlaybackControls {
         private var manager: MediaPlayerManager
 
         var body: some View {
-            VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .top, spacing: 20) {
                 if let subtitle = manager.item.subtitle {
-                    Text(subtitle)
-                        .font(.subheadline)
-                        .foregroundStyle(.white)
-                }
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(subtitle)
+                            .font(.footnote)
+                            .foregroundStyle(.white.opacity(0.75))
 
-                HStack {
+                        Text(manager.item.displayTitle)
+                            .font(.title)
+                            .fontWeight(.bold)
+                            .foregroundStyle(.white)
+                            .lineLimit(1)
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                } else {
                     Text(manager.item.displayTitle)
-                        .font(.largeTitle)
+                        .font(.title)
                         .fontWeight(.bold)
+                        .foregroundStyle(.white)
+                        .lineLimit(1)
                         .frame(maxWidth: .infinity, alignment: .leading)
-
-                    ActionButtons()
                 }
+
+                ActionButtons()
             }
         }
     }

@@ -13,25 +13,9 @@ import SwiftUI
 
 struct PosterHStack<Element: Poster, Data: Collection>: View where Data.Element == Element, Data.Index == Int {
 
-    // Shelf-level styling used across all home rows.
-    private var shelfCornerRadius: CGFloat {
-        34
-    }
-
+    // Shelf-level horizontal rhythm used across home rows.
     private var shelfHorizontalPadding: CGFloat {
         EdgeInsets.edgePadding
-    }
-
-    private var shelfSectionGradient: LinearGradient {
-        LinearGradient(
-            colors: [
-                Color.white.opacity(0.12),
-                Color.white.opacity(0.06),
-                Color.black.opacity(0.16),
-            ],
-            startPoint: .topLeading,
-            endPoint: .bottomTrailing
-        )
     }
 
     private var data: Data
@@ -90,16 +74,7 @@ struct PosterHStack<Element: Poster, Data: Collection>: View where Data.Element 
             .itemSpacing(EdgeInsets.edgePadding - 20)
             .scrollBehavior(.continuousLeadingEdge)
         }
-        .padding(.vertical, 22)
-        .background {
-            RoundedRectangle(cornerRadius: shelfCornerRadius, style: .continuous)
-                .fill(shelfSectionGradient)
-                .overlay {
-                    RoundedRectangle(cornerRadius: shelfCornerRadius, style: .continuous)
-                        .stroke(Color.white.opacity(0.18), lineWidth: 1)
-                }
-                .padding(.horizontal, shelfHorizontalPadding)
-        }
+        .padding(.vertical, 14)
         .focusSection()
     }
 }

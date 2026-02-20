@@ -27,6 +27,11 @@ struct SettingsView: View {
     @Default(.VideoPlayer.videoPlayerType)
     private var videoPlayerType
 
+    @Default(.jellyseerrBaseURL)
+    private var jellyseerrBaseURL
+    @Default(.jellyseerrAPIKey)
+    private var jellyseerrAPIKey
+
     @StateObject
     private var viewModel = SettingsViewModel()
 
@@ -166,5 +171,29 @@ struct SettingsView: View {
             }
             #endif
         }
+
+        #if os(tvOS)
+        Section {
+            TextField(
+                "Server URL",
+                text: $jellyseerrBaseURL,
+                prompt: Text("https://seerr.example.com")
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+
+            TextField(
+                "API Key",
+                text: $jellyseerrAPIKey,
+                prompt: Text("Paste API key")
+            )
+            .textInputAutocapitalization(.never)
+            .autocorrectionDisabled()
+        } header: {
+            Text("Jellyseerr")
+        } footer: {
+            Text("Used for in-app media requests from item pages.")
+        }
+        #endif
     }
 }

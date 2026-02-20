@@ -243,7 +243,7 @@ extension VideoPlayer {
                 playbackControlsView.leadingAnchor.constraint(equalTo: view.leadingAnchor),
                 playbackControlsView.trailingAnchor.constraint(equalTo: view.trailingAnchor),
                 playbackControlsView.topAnchor.constraint(equalTo: view.topAnchor),
-                playbackControlsView.bottomAnchor.constraint(equalTo: supplementContainerView.topAnchor),
+                playbackControlsView.bottomAnchor.constraint(equalTo: view.bottomAnchor),
             ]
 
             NSLayoutConstraint.activate(playbackControlsConstraints)
@@ -253,7 +253,6 @@ extension VideoPlayer {
         func ignorePress() {}
 
         override func pressesBegan(_ presses: Set<UIPress>, with event: UIPressesEvent?) {
-            print(presses)
             guard let buttonPress = presses.first else { return }
 
             onPressEvent.send((type: buttonPress.type, phase: buttonPress.phase))

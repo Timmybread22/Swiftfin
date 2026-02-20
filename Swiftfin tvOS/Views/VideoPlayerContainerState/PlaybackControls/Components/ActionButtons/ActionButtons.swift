@@ -26,6 +26,9 @@ extension VideoPlayer.PlaybackControls.NavigationBar {
         private func filteredActionButtons(_ rawButtons: [VideoPlayerActionButton]) -> [VideoPlayerActionButton] {
             var filteredButtons = rawButtons
 
+            // tvOS redesign: hide fullscreen/aspect-fill control
+            filteredButtons.removeAll { $0 == .aspectFill }
+
             if manager.playbackItem?.audioStreams.isEmpty == true {
                 filteredButtons.removeAll { $0 == .audio }
             }
@@ -43,8 +46,7 @@ extension VideoPlayer.PlaybackControls.NavigationBar {
             if manager.item.isLiveStream {
                 filteredButtons.removeAll { $0 == .audio }
                 filteredButtons.removeAll { $0 == .autoPlay }
-                filteredButtons.removeAll { $0 == .playbackSpeed }
-//                filteredButtons.removeAll { $0 == .playbackQuality }
+                filteredButtons.removeAll { $0 == .playbackQuality }
                 filteredButtons.removeAll { $0 == .subtitles }
             }
 
@@ -72,10 +74,9 @@ extension VideoPlayer.PlaybackControls.NavigationBar {
                 EmptyView()
 //                GestureLock()
             case .playbackSpeed:
-                EmptyView()
-//                PlaybackRateMenu()
-//            case .playbackQuality:
-//                PlaybackQuality()
+                PlaybackRateMenu()
+            case .playbackQuality:
+                PlaybackQuality()
             case .playNextItem:
                 PlayNextItem()
             case .playPreviousItem:

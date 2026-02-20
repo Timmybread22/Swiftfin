@@ -10,7 +10,7 @@ import AVFoundation
 import Combine
 import Defaults
 import Foundation
-import JellyfinAPI
+@preconcurrency import JellyfinAPI
 import SwiftUI
 
 // TODO: After NativeVideoPlayer is removed, can move bindings and
@@ -21,7 +21,7 @@ import SwiftUI
 // TODO: have set seconds with completion handler
 
 @MainActor
-class AVMediaPlayerProxy: VideoMediaPlayerProxy {
+class AVMediaPlayerProxy: @preconcurrency VideoMediaPlayerProxy {
 
     let isBuffering: PublishedBox<Bool> = .init(initialValue: false)
     var isScrubbing: Binding<Bool> = .constant(false)
@@ -78,14 +78,18 @@ class AVMediaPlayerProxy: VideoMediaPlayerProxy {
         timeObserver = player.addPeriodicTimeObserver(
             forInterval: CMTime(seconds: 1, preferredTimescale: 1000),
             queue: .main
-        ) { newTime in
-            let newSeconds = Duration.seconds(newTime.seconds)
+        ) { [weak self] newTime in
+            Task { @MainActor in
+                guard let self else { return }
 
-            if !self.isScrubbing.wrappedValue {
-                self.scrubbedSeconds.wrappedValue = newSeconds
+                let newSeconds = Duration.seconds(newTime.seconds)
+
+                if !self.isScrubbing.wrappedValue {
+                    self.scrubbedSeconds.wrappedValue = newSeconds
+                }
+
+                self.manager?.seconds = newSeconds
             }
-
-            self.manager?.seconds = newSeconds
         }
     }
 
@@ -208,7 +212,9 @@ extension AVMediaPlayerProxy {
                     toleranceBefore: .zero,
                     toleranceAfter: .zero,
                     completionHandler: { _ in
-                        self.play()
+                        Task { @MainActor in
+                            self.play()
+                        }
                     }
                 )
             @unknown default: ()
