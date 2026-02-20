@@ -25,10 +25,6 @@ struct ConnectToServerView: View {
     private var viewModel = ConnectToServerViewModel()
 
     @State
-    private var duplicateServer: ServerState? = nil
-    @State
-    private var isPresentingDuplicateServer: Bool = false
-    @State
     private var url: String = ""
 
     private let timer = Timer.publish(every: 12, on: .main, in: .common).autoconnect()
@@ -39,10 +35,6 @@ struct ConnectToServerView: View {
             UIDevice.feedback(.success)
             Notifications[.didConnectToServer].post(server)
             router.dismiss()
-        case let .duplicateServer(server):
-            UIDevice.feedback(.warning)
-            duplicateServer = server
-            isPresentingDuplicateServer = true
         }
     }
 
@@ -146,20 +138,6 @@ struct ConnectToServerView: View {
                 if viewModel.state == .connecting {
                     ProgressView()
                 }
-            }
-            .alert(
-                Text(L10n.server),
-                isPresented: $isPresentingDuplicateServer,
-                presenting: duplicateServer
-            ) { server in
-                Button(L10n.dismiss, role: .destructive)
-
-                Button(L10n.addURL) {
-                    viewModel.addNewURL(serverState: server)
-                    router.dismiss()
-                }
-            } message: { server in
-                Text(L10n.serverAlreadyExistsPrompt(server.name))
             }
             .errorMessage($viewModel.error)
     }

@@ -37,7 +37,6 @@ final class ConnectToServerViewModel: ViewModel {
 
     enum Event {
         case connected(ServerState)
-        case duplicateServer(ServerState)
         case error
     }
 
@@ -110,8 +109,9 @@ final class ConnectToServerViewModel: ViewModel {
         )
 
         if isDuplicate(server: newServerState) {
-            // server has same id, but (possible) new URL
-            events.send(.duplicateServer(newServerState))
+            // Same Jellyfin server ID; keep one server record and append the new URL.
+            let updatedServerState = try addURLAndGetState(newServerState)
+            events.send(.connected(updatedServerState))
         } else {
             try await save(server: newServerState)
             events.send(.connected(newServerState))
@@ -159,10 +159,8 @@ final class ConnectToServerViewModel: ViewModel {
         StoredValues[.Server.publicInfo(id: server.id)] = publicInfo
     }
 
-    // server has same id, but (possible) new URL
-    @Function(\Action.Cases.addNewURL)
-    private func _addNewURL(_ server: ServerState) throws {
-        let newState = try dataStack.perform { transaction in
+    private func addURLAndGetState(_ server: ServerState) throws -> ServerState {
+        try dataStack.perform { transaction in
             let existingServer = try self.dataStack.fetchOne(From<ServerModel>().where(\.$id == server.id))
             guard let editServer = transaction.edit(existingServer) else {
                 logger.critical("Could not find server to add new url")
@@ -174,7 +172,12 @@ final class ConnectToServerViewModel: ViewModel {
 
             return editServer.state
         }
+    }
 
+    // server has same id, but a new URL
+    @Function(\Action.Cases.addNewURL)
+    private func _addNewURL(_ server: ServerState) throws {
+        let newState = try addURLAndGetState(server)
         Notifications[.didChangeCurrentServerURL].post(newState)
     }
 
